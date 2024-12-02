@@ -1,9 +1,51 @@
 >start date: 2024/12/02
 
 
-### 操作树结构
+# 操作树结构
 
-#### 转成树形结构
+## 转JSON格式
+
+`toJSON `
+
+```js
+toJSON(): Array<ReactTestRendererNode> | ReactTestRendererNode | null {
+      if (root == null || root.current == null || container == null) {
+        return null;
+      }
+      if (container.children.length === 0) {
+        return null;
+      }
+      if (container.children.length === 1) {
+        return toJSON(container.children[0]);
+      }
+      if (
+        container.children.length === 2 &&
+        container.children[0].isHidden === true &&
+        container.children[1].isHidden === false
+      ) {
+        // Omit timed out children from output entirely, including the fact that we
+        // temporarily wrap fallback and timed out children in an array.
+        return toJSON(container.children[1]);
+      }
+      let renderedChildren = null;
+      if (container.children && container.children.length) {
+        for (let i = 0; i < container.children.length; i++) {
+          const renderedChild = toJSON(container.children[i]);
+          if (renderedChild !== null) {
+            if (renderedChildren === null) {
+              renderedChildren = [renderedChild];
+            } else {
+              renderedChildren.push(renderedChild);
+            }
+          }
+        }
+      }
+      return renderedChildren;
+    }
+```
+
+
+## 转成树形结构
 
 `toTree`
 
@@ -65,7 +107,7 @@ function toTree(node: null | Fiber): $FlowFixMe {
 }
 ```
 
-#### 获取子节点
+##  获取子节点
 
 `getChildren `
 
